@@ -7,21 +7,13 @@ import {
 	zolaRegistryHref,
 	zolaRegistryKey,
 } from "@/data/registry";
-import type { RegistryView } from "@/lib/visitorCountry";
 
 interface Props {
-	view: RegistryView;
+	isNigeria?: boolean;
 }
 
-const { view } = Astro.props;
-const showZola = view !== "nigeria";
-const showBankDetails = view !== "zola";
+const { isNigeria = false } = Astro.props;
 const hasContributionLinks = contributionLinks.length > 0;
-
-const lede =
-	view === "nigeria"
-		? "Your presence with us in Nigeria means everything. If you would like to give something as well, you can send a gift by local bank transfer using the details below."
-		: "Your presence with us in Nigeria means everything. If you would like to give something as well, our Zola registry has gifts and cash funds you can contribute to in any amount — no target or thermometer.";
 ---
 
 <HeroPageSurface
@@ -32,10 +24,64 @@ const lede =
 	<ContentCard variant="secondary" class="registry-page__card" data-reveal>
 		<p class="registry-page__eyebrow">Gifts & contributions</p>
 		<h1 id="registry-heading" class="registry-page__title">Registry</h1>
-		<p class="registry-page__lede">{lede}</p>
+		{
+			isNigeria ? (
+				<p class="registry-page__lede">
+					Your presence with us in Nigeria means everything. If you would
+					like to give something as well, you can send a gift by local
+					bank transfer using the details below.
+				</p>
+			) : (
+				<p class="registry-page__lede">
+					Your presence with us in Nigeria means everything. If you would like
+					to give something as well, our Zola registry has gifts and cash funds
+					you can contribute to in any amount — no target or thermometer.
+				</p>
+			)
+		}
 
 		{
-			showZola && (
+			isNigeria ? (
+				<section
+					class="registry-page__section"
+					aria-labelledby="registry-bank-heading"
+				>
+					<h2 id="registry-bank-heading" class="registry-page__section-title">
+						Bank transfer
+					</h2>
+					<p class="registry-page__section-copy">
+						Zola is not available in Nigeria. Please send your gift to
+						this GTBank account.
+					</p>
+
+					<dl class="registry-page__bank">
+						<div class="registry-page__bank-row">
+							<dt class="registry-page__bank-label">Bank</dt>
+							<dd class="registry-page__bank-value">{nigeriaBankAccount.bank}</dd>
+						</div>
+						<div class="registry-page__bank-row">
+							<dt class="registry-page__bank-label">Account name</dt>
+							<dd class="registry-page__bank-value">{nigeriaBankAccount.name}</dd>
+						</div>
+						<div class="registry-page__bank-row">
+							<dt class="registry-page__bank-label">Account number</dt>
+							<dd class="registry-page__bank-number-wrap">
+								<span class="registry-page__bank-number">
+									{nigeriaBankAccount.number}
+								</span>
+								<button
+									type="button"
+									class="registry-page__copy"
+									data-copy-account={nigeriaBankAccount.number}
+									aria-label="Copy account number"
+								>
+									Copy
+								</button>
+							</dd>
+						</div>
+					</dl>
+				</section>
+			) : (
 				<section
 					class="registry-page__section"
 					aria-labelledby="registry-gifts-heading"
@@ -73,60 +119,6 @@ const lede =
 		}
 
 		{
-			showBankDetails && (
-				<section
-					class="registry-page__section"
-					aria-labelledby="registry-bank-heading"
-					data-copy-root
-				>
-					<h2 id="registry-bank-heading" class="registry-page__section-title">
-						Bank transfer
-					</h2>
-					<p class="registry-page__section-copy">
-						Zola is not available in Nigeria. Please send your gift to
-						this GTBank account.
-					</p>
-
-					<dl class="registry-page__bank">
-						<div class="registry-page__bank-row">
-							<dt class="registry-page__bank-label">Bank</dt>
-							<dd class="registry-page__bank-value">{nigeriaBankAccount.bank}</dd>
-						</div>
-						<div class="registry-page__bank-row">
-							<dt class="registry-page__bank-label">Account name</dt>
-							<dd class="registry-page__bank-value">{nigeriaBankAccount.name}</dd>
-						</div>
-						<div class="registry-page__bank-row registry-page__bank-row--number">
-							<dt class="registry-page__bank-label">Account number</dt>
-							<dd class="registry-page__bank-number-wrap">
-								<span
-									class="registry-page__bank-number"
-									data-account-number
-								>
-									{nigeriaBankAccount.number}
-								</span>
-								<button
-									type="button"
-									class="registry-page__copy"
-									data-copy-account={nigeriaBankAccount.number}
-									aria-label="Copy account number"
-								>
-									<span data-copy-label>Copy</span>
-								</button>
-							</dd>
-						</div>
-					</dl>
-					<p
-						class="registry-page__copy-status"
-						data-copy-status
-						role="status"
-						aria-live="polite"
-					></p>
-				</section>
-			)
-		}
-
-		{
 			hasContributionLinks && (
 				<section
 					class="registry-page__section"
@@ -159,7 +151,7 @@ const lede =
 		}
 
 		{
-			view === "zola" && (
+			!isNigeria && (
 				<p class="registry-page__note">
 					Guests in Nigeria who prefer a local bank transfer can message us
 					for details — we keep account numbers off this page.
@@ -170,7 +162,7 @@ const lede =
 </HeroPageSurface>
 
 {
-	showZola && (
+	!isNigeria && (
 		<script is:inline>
 			!(function (e, t, n) {
 				var s,
@@ -187,10 +179,33 @@ const lede =
 }
 
 {
-	showBankDetails && (
+	isNigeria && (
 		<script>
-			import { initCopyAccountNumber } from "@/components/registry/copyAccountNumber.script";
-			initCopyAccountNumber();
+			const button = document.querySelector<HTMLButtonElement>(
+				"[data-copy-account]",
+			);
+			button?.addEventListener("click", async () => {
+				const value = button.dataset.copyAccount ?? "";
+				try {
+					await navigator.clipboard.writeText(value);
+				} catch {
+					const field = document.createElement("textarea");
+					field.value = value;
+					field.setAttribute("readonly", "");
+					field.style.position = "fixed";
+					field.style.opacity = "0";
+					document.body.appendChild(field);
+					field.select();
+					document.execCommand("copy");
+					field.remove();
+				}
+				button.textContent = "Copied";
+				button.setAttribute("aria-label", "Account number copied");
+				window.setTimeout(() => {
+					button.textContent = "Copy";
+					button.setAttribute("aria-label", "Copy account number");
+				}, 2000);
+			});
 		</script>
 	)
 }
@@ -269,7 +284,7 @@ const lede =
 
 	.registry-page__bank {
 		margin: 1.15rem 0 0;
-		padding: 1rem 1.05rem 1.05rem;
+		padding: 1rem 1.05rem;
 		border-radius: 1rem;
 		border: 1px solid rgb(214 178 138 / 0.55);
 		background: linear-gradient(
@@ -278,14 +293,11 @@ const lede =
 			rgb(245 232 214 / 0.88) 52%,
 			rgb(255 246 236 / 0.92) 100%
 		);
-		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.75);
 	}
 
 	.registry-page__bank-row {
 		display: grid;
-		grid-template-columns: minmax(7.25rem, 8.5rem) minmax(0, 1fr);
-		gap: 0.35rem 0.85rem;
-		align-items: baseline;
+		gap: 0.2rem;
 		padding-block: 0.55rem;
 	}
 
@@ -302,11 +314,11 @@ const lede =
 		color: #6e523c;
 	}
 
-	.registry-page__bank-value {
+	.registry-page__bank-value,
+	.registry-page__bank-number {
 		margin: 0;
 		font-weight: 600;
 		color: #3a2e26;
-		line-height: 1.45;
 	}
 
 	.registry-page__bank-number-wrap {
@@ -318,64 +330,32 @@ const lede =
 	}
 
 	.registry-page__bank-number {
-		font-family: ui-monospace, "Cascadia Code", "Source Code Pro", Menlo,
-			monospace;
+		font-family: ui-monospace, Menlo, monospace;
 		font-size: 1.2rem;
 		font-weight: 700;
 		letter-spacing: 0.08em;
-		color: #3a2e26;
-		user-select: all;
 	}
 
 	.registry-page__copy {
-		box-sizing: border-box;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-height: 2.5rem;
-		min-width: 5.5rem;
 		padding: 0.55rem 0.95rem;
 		border-radius: 0.7rem;
 		border: 1px solid #6e523c;
 		background: #6e523c;
 		color: #fff;
-		font-family: var(--font-body);
+		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 700;
 		cursor: pointer;
-		box-shadow: 0 4px 14px rgb(78 59 44 / 0.12);
-		transition:
-			background 0.15s ease,
-			border-color 0.15s ease,
-			transform 0.15s ease,
-			box-shadow 0.15s ease;
-		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
-	}
-
-	.registry-page__copy:hover {
-		background: #5e4734;
-		border-color: #5e4734;
-		transform: translateY(-1px);
-		box-shadow: 0 8px 20px rgb(78 59 44 / 0.24);
 	}
 
 	.registry-page__copy:focus-visible {
 		outline: 2px solid #4e3b2c;
 		outline-offset: 2px;
-	}
-
-	.registry-page__copy[data-copied] {
-		background: #4e3b2c;
-		border-color: #4e3b2c;
-	}
-
-	.registry-page__copy-status {
-		min-height: 1.2rem;
-		margin: 0.55rem 0 0;
-		font-size: 0.8125rem;
-		font-weight: 600;
-		color: #6e523c;
 	}
 
 	.registry-page__actions {
@@ -434,16 +414,7 @@ const lede =
 	}
 
 	@media (max-width: 520px) {
-		.registry-page__bank-row {
-			grid-template-columns: 1fr;
-			gap: 0.2rem;
-		}
-
 		.registry-page__copy {
-			width: 100%;
-		}
-
-		.registry-page__bank-number-wrap {
 			width: 100%;
 		}
 	}
