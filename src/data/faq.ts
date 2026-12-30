@@ -52,7 +52,11 @@ export const weddingFaq: FaqItem[] = [
         label: "Registry",
         href: registryPageHref,
       },
-      { type: "text", value: " page for gifts and cash funds on Zola." },
+      {
+        type: "text",
+        value:
+          " page for gifts and cash funds. Guests in Nigeria can also give by local bank transfer.",
+      },
     ],
   },
   {
