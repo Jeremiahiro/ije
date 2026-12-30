@@ -8,6 +8,13 @@ export const zolaRegistryKey = "jeremiahandjane2026";
 
 export const registryPageHref = "/registry";
 
+/** Nigerian bank transfer details for guests who cannot use Zola. */
+export const nigeriaBankAccount = {
+	bank: "Guaranty Trust Bank (GTBank)",
+	name: "Iromaka Jeremiah Favour",
+	number: "0142541075",
+} as const;
+
 /** Optional open-amount links (Wise, Stripe Payment Link). Empty until ready. */
 export type ContributionLink = {
 	label: string;
